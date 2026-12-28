@@ -35,7 +35,9 @@ jobs:
           npm install --save-dev electron electron-builder
 
       - name: Export web version
-        run: npx expo export --platform web
+        run: |
+          npx expo export --platform web --output-dir web-dist
+          dir web-dist
 
       - name: Configure Electron package
         shell: pwsh
@@ -45,7 +47,7 @@ jobs:
           $build = [ordered]@{
             appId = "hu.tothmate.polgarmester"
             productName = "Polgarmester"
-            files = @("dist/**", "electron/**", "package.json")
+            files = @("web-dist/**", "electron/**", "package.json")
             directories = @{ output = "dist-electron" }
             win = @{
               target = @("nsis")

@@ -3,7 +3,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const root = path.join(__dirname, '..', 'dist');
+const root = path.join(__dirname, '..', 'web-dist');
 
 const mime = {
   '.html': 'text/html; charset=utf-8',
