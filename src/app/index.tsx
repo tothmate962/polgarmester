@@ -1,4 +1,4 @@
-// Polgármester – magyar kisváros-építő játék, 4. változat, végleges grafikával
+// Polgármester – magyar kisváros-építő játék, 5. változat, végleges grafikával
 // Új: a nevezetes látnivalók Máté fotói alapján készültek (Egri vár, Tihanyi
 // apátság, Esztergomi bazilika, Halászbástya, Parlament). A híd látnivaló kikerült.
 // Egyetlen fájl: másold be az Expo projekt src/app/index.tsx fájljába.
@@ -14,6 +14,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import Svg, {
@@ -1563,6 +1564,8 @@ export default function Polgarmester() {
 
   // ---------- Megjelenítés ----------
 
+  const { width: kepernyoSzelesseg, height: kepernyoMagassag } = useWindowDimensions();
+  const fekvo = kepernyoSzelesseg > kepernyoMagassag;
   const terkepSzelesseg = allas.meret * TELEK_W;
   const terkepMagassag = allas.meret * TELEK_H + 70;
   const aktualisKuldetes = KULDETESEK[allas.kuldetesIdx];
@@ -1590,7 +1593,7 @@ export default function Polgarmester() {
   telkek.sort((a, b) => a.x + a.y - (b.x + b.y));
 
   return (
-    <View style={styles.kepernyo}>
+    <View style={[styles.kepernyo, fekvo && styles.kepernyoFekvo]}>
       {/* Fejléc */}
       <View style={styles.fejlec}>
         <Text style={styles.cim}>🏛️ Polgármester</Text>
@@ -1623,7 +1626,8 @@ export default function Polgarmester() {
       </View>
 
       {/* Küldetéssáv */}
-      <View style={styles.kuldetesSav}>
+      <View style={fekvo ? styles.infoSorFekvo : undefined}>
+      <View style={[styles.kuldetesSav, fekvo && styles.kuldetesSavFekvo]}>
         <Text style={styles.kuldetesSzoveg}>
           {aktualisKuldetes
             ? '🎯 ' + aktualisKuldetes.szoveg + '  (jutalom: ' + ft(aktualisKuldetes.jutalom) + ')'
@@ -1631,7 +1635,8 @@ export default function Polgarmester() {
         </Text>
       </View>
 
-      <Text style={styles.uzenet}>{uzenet}</Text>
+      <Text style={[styles.uzenet, fekvo && styles.uzenetFekvo]}>{uzenet}</Text>
+      </View>
 
       {/* Térkép */}
       <ScrollView style={styles.terkepGorgeto} contentContainerStyle={styles.terkepTartalom}>
@@ -1824,6 +1829,24 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#bfe3ff',
     paddingTop: 44,
+  },
+  kepernyoFekvo: {
+    paddingTop: 10,
+    paddingHorizontal: 8,
+  },
+  infoSorFekvo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  kuldetesSavFekvo: {
+    flex: 1,
+    marginTop: 2,
+  },
+  uzenetFekvo: {
+    flex: 1,
+    minHeight: 0,
+    paddingVertical: 2,
   },
   fejlec: {
     flexDirection: 'row',
