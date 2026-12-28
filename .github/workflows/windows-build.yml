@@ -1,0 +1,73 @@
+name: Windows build (telepito)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/windows-build.yml'
+      - 'electron/**'
+      - 'src/**'
+      - 'app.json'
+      - 'package.json'
+      - 'package-lock.json'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install web and Electron dependencies
+        run: |
+          npx expo install react-native-web react-dom @expo/metro-runtime
+          npm install --save-dev electron electron-builder
+
+      - name: Export web version
+        run: npx expo export --platform web
+
+      - name: Configure Electron package
+        shell: pwsh
+        run: |
+          $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+          $pkg | Add-Member -NotePropertyName main -NotePropertyValue "electron/main.cjs" -Force
+          $build = [ordered]@{
+            appId = "hu.tothmate.polgarmester"
+            productName = "Polgarmester"
+            files = @("dist/**", "electron/**", "package.json")
+            directories = @{ output = "dist-electron" }
+            win = @{
+              target = @("nsis")
+              icon = "assets/icon.png"
+            }
+            nsis = @{
+              oneClick = $false
+              allowToChangeInstallationDirectory = $true
+              createDesktopShortcut = $true
+              createStartMenuShortcut = $true
+              shortcutName = "Polgarmester"
+            }
+          }
+          $pkg | Add-Member -NotePropertyName build -NotePropertyValue $build -Force
+          $pkg | ConvertTo-Json -Depth 10 | Set-Content package.json -Encoding utf8
+
+      - name: Build Windows installer
+        run: npx electron-builder --win nsis --publish never
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Polgarmester-Windows-telepito
+          path: dist-electron/*.exe
+          if-no-files-found: error
