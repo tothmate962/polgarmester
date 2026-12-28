@@ -3,7 +3,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const root = path.join(__dirname, '..', 'web-dist');
+const root = app.isPackaged ? path.join(process.resourcesPath, 'web-dist') : path.join(__dirname, '..', 'web-dist');
 
 const mime = {
   '.html': 'text/html; charset=utf-8',

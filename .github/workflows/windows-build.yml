@@ -37,6 +37,7 @@ jobs:
       - name: Export web version
         run: |
           npx expo export --platform web --output-dir web-dist
+          if (-not (Test-Path "web-dist/index.html")) { throw "web-dist/index.html hianyzik" }
           dir web-dist
 
       - name: Configure Electron package
@@ -47,7 +48,8 @@ jobs:
           $build = [ordered]@{
             appId = "hu.tothmate.polgarmester"
             productName = "Polgarmester"
-            files = @("web-dist/**", "electron/**", "package.json")
+            files = @("electron/**", "package.json")
+            extraResources = @(@{ from = "web-dist"; to = "web-dist" })
             directories = @{ output = "dist-electron" }
             win = @{
               target = @("nsis")
